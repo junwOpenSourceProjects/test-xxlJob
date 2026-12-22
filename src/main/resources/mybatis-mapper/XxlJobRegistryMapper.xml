@@ -19,10 +19,10 @@
 		t.update_time
 	</sql>
 
-	<select id="findDead" parameterType="java.util.HashMap" resultType="java.lang.Integer" >
+	<select id="findDead" parameterType="java.util.Date" resultType="java.lang.Integer" >
 		SELECT t.id
 		FROM xxl_job_registry AS t
-		WHERE t.update_time <![CDATA[ < ]]> DATE_ADD(#{nowTime},INTERVAL -#{timeout} SECOND)
+		WHERE t.update_time <![CDATA[ < ]]> #{deadTime}
 	</select>
 	
 	<delete id="removeDead" parameterType="java.lang.Integer" >
@@ -33,10 +33,10 @@
 		</foreach>
 	</delete>
 
-	<select id="findAll" parameterType="java.util.HashMap" resultMap="XxlJobRegistry">
+	<select id="findAll" parameterType="java.util.Date" resultMap="XxlJobRegistry">
 		SELECT <include refid="Base_Column_List" />
 		FROM xxl_job_registry AS t
-		WHERE t.update_time <![CDATA[ > ]]> DATE_ADD(#{nowTime},INTERVAL -#{timeout} SECOND)
+		WHERE t.update_time <![CDATA[ > ]]> #{validSince}
 	</select>
 
     <update id="registryUpdate" >

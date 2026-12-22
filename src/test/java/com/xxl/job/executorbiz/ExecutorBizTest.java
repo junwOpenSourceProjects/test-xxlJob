@@ -1,59 +1,99 @@
 package com.xxl.job.executorbiz;
 
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import com.xxl.job.core.biz.ExecutorBiz;
 import com.xxl.job.core.biz.client.ExecutorBizClient;
-import com.xxl.job.core.biz.model.*;
+import com.xxl.job.core.biz.model.IdleBeatParam;
+import com.xxl.job.core.biz.model.KillParam;
+import com.xxl.job.core.biz.model.LogParam;
+import com.xxl.job.core.biz.model.ReturnT;
+import com.xxl.job.core.biz.model.TriggerParam;
 import com.xxl.job.core.enums.ExecutorBlockStrategyEnum;
 import com.xxl.job.core.glue.GlueTypeEnum;
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 /**
- * executor api test
- *
- * Created by xuxueli on 17/5/12.
+ * Executor client protocol tests.
  */
 public class ExecutorBizTest {
 
-    // admin-client
-    private static String addressUrl = "http://127.0.0.1:9999/";
-    private static String accessToken = null;
+    private static final String ACCESS_TOKEN = "test-token";
+    private static HttpServer server;
+    private static String addressUrl;
 
-    @Test
-    public void beat() throws Exception {
-        ExecutorBiz executorBiz = new ExecutorBizClient(addressUrl, accessToken);
-        // Act
-        final ReturnT<String> retval = executorBiz.beat();
+    @BeforeAll
+    static void startServer() throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", ExecutorBizTest::respond);
+        server.start();
+        addressUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/";
+    }
 
-        // Assert result
-        Assertions.assertNotNull(retval);
-        Assertions.assertNull(((ReturnT<String>) retval).getContent());
-        Assertions.assertEquals(200, retval.getCode());
-        Assertions.assertNull(retval.getMsg());
+    @AfterAll
+    static void stopServer() {
+        if (server != null) {
+            server.stop(0);
+        }
+    }
+
+    private static void respond(HttpExchange exchange) throws IOException {
+        exchange.getRequestBody().readAllBytes();
+        String path = exchange.getRequestURI().getPath();
+        String response = switch (path) {
+            case "/idleBeat" ->
+                    "{\"code\":500,\"msg\":\"job thread is running or has trigger queue.\",\"content\":null}";
+            case "/log" ->
+                    "{\"code\":200,\"msg\":null,\"content\":{\"fromLineNum\":0,\"toLineNum\":0,\"logContent\":\"\",\"isEnd\":true}}";
+            default -> "{\"code\":200,\"msg\":null,\"content\":null}";
+        };
+        byte[] body = response.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json;charset=UTF-8");
+        exchange.sendResponseHeaders(200, body.length);
+        try {
+            exchange.getResponseBody().write(body);
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private static ExecutorBiz client() {
+        return new ExecutorBizClient(addressUrl, ACCESS_TOKEN, 1);
     }
 
     @Test
-    public void idleBeat(){
-        ExecutorBiz executorBiz = new ExecutorBizClient(addressUrl, accessToken);
+    public void beat() {
+        ReturnT<String> retval = client().beat();
 
-        final int jobId = 0;
-
-        // Act
-        final ReturnT<String> retval = executorBiz.idleBeat(new IdleBeatParam(jobId));
-
-        // Assert result
-        Assertions.assertNotNull(retval);
-        Assertions.assertNull(((ReturnT<String>) retval).getContent());
-        Assertions.assertEquals(500, retval.getCode());
-        Assertions.assertEquals("job thread is running or has trigger queue.", retval.getMsg());
+        assertNotNull(retval);
+        assertNull(retval.getContent());
+        assertEquals(200, retval.getCode());
+        assertNull(retval.getMsg());
     }
 
     @Test
-    public void run(){
-        ExecutorBiz executorBiz = new ExecutorBizClient(addressUrl, accessToken);
+    public void idleBeat() {
+        ReturnT<String> retval = client().idleBeat(new IdleBeatParam(0));
 
-        // trigger data
-        final TriggerParam triggerParam = new TriggerParam();
+        assertNotNull(retval);
+        assertNull(retval.getContent());
+        assertEquals(500, retval.getCode());
+        assertEquals("job thread is running or has trigger queue.", retval.getMsg());
+    }
+
+    @Test
+    public void run() {
+        TriggerParam triggerParam = new TriggerParam();
         triggerParam.setJobId(1);
         triggerParam.setExecutorHandler("demoJobHandler");
         triggerParam.setExecutorParams(null);
@@ -64,42 +104,28 @@ public class ExecutorBizTest {
         triggerParam.setLogId(1);
         triggerParam.setLogDateTime(System.currentTimeMillis());
 
-        // Act
-        final ReturnT<String> retval = executorBiz.run(triggerParam);
+        ReturnT<String> retval = client().run(triggerParam);
 
-        // Assert result
-        Assertions.assertNotNull(retval);
+        assertNotNull(retval);
+        assertEquals(200, retval.getCode());
     }
 
     @Test
-    public void kill(){
-        ExecutorBiz executorBiz = new ExecutorBizClient(addressUrl, accessToken);
+    public void kill() {
+        ReturnT<String> retval = client().kill(new KillParam(0));
 
-        final int jobId = 0;
-
-        // Act
-        final ReturnT<String> retval = executorBiz.kill(new KillParam(jobId));
-
-        // Assert result
-        Assertions.assertNotNull(retval);
-        Assertions.assertNull(((ReturnT<String>) retval).getContent());
-        Assertions.assertEquals(200, retval.getCode());
-        Assertions.assertNull(retval.getMsg());
+        assertNotNull(retval);
+        assertNull(retval.getContent());
+        assertEquals(200, retval.getCode());
+        assertNull(retval.getMsg());
     }
 
     @Test
-    public void log(){
-        ExecutorBiz executorBiz = new ExecutorBizClient(addressUrl, accessToken);
+    public void log() {
+        ReturnT<?> retval = client().log(new LogParam(0L, 0L, 0));
 
-        final long logDateTim = 0L;
-        final long logId = 0;
-        final int fromLineNum = 0;
-
-        // Act
-        final ReturnT<LogResult> retval = executorBiz.log(new LogParam(logDateTim, logId, fromLineNum));
-
-        // Assert result
-        Assertions.assertNotNull(retval);
+        assertNotNull(retval);
+        assertEquals(200, retval.getCode());
+        assertNotNull(retval.getContent());
     }
-
 }

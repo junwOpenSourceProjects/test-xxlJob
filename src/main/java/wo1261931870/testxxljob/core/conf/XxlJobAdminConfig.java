@@ -36,13 +36,17 @@ public class XxlJobAdminConfig implements InitializingBean, DisposableBean {
     public void afterPropertiesSet() throws Exception {
         adminConfig = this;
 
-        xxlJobScheduler = new XxlJobScheduler();
-        xxlJobScheduler.init();
+        if (schedulerEnabled) {
+            xxlJobScheduler = new XxlJobScheduler();
+            xxlJobScheduler.init();
+        }
     }
 
     @Override
     public void destroy() throws Exception {
-        xxlJobScheduler.destroy();
+        if (xxlJobScheduler != null) {
+            xxlJobScheduler.destroy();
+        }
     }
 
 
@@ -66,6 +70,9 @@ public class XxlJobAdminConfig implements InitializingBean, DisposableBean {
 
     @Value("${xxl.job.logretentiondays}")
     private int logretentiondays;
+
+    @Value("${xxl.job.scheduler.enabled:true}")
+    private boolean schedulerEnabled;
 
     // dao, service
 

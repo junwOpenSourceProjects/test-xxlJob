@@ -1,5 +1,7 @@
 package com.xxl.job.admin.dao;
 
+import org.springframework.test.context.ActiveProfiles;
+import wo1261931870.testxxljob.TestXxlJobApplication;
 import wo1261931870.testxxljob.core.model.XxlJobLogGlue;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -9,7 +11,8 @@ import jakarta.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = TestXxlJobApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 public class XxlJobLogGlueDaoTest {
 
     @Resource

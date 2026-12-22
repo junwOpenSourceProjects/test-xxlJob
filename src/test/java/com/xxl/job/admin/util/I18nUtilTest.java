@@ -1,5 +1,7 @@
 package com.xxl.job.admin.util;
 
+import org.springframework.test.context.ActiveProfiles;
+import wo1261931870.testxxljob.TestXxlJobApplication;
 import wo1261931870.testxxljob.core.util.I18nUtil;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -11,7 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
  *
  * @author xuxueli 2017-12-22 17:16:23
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = TestXxlJobApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 public class I18nUtilTest {
     private static Logger logger = LoggerFactory.getLogger(I18nUtilTest.class);
 
