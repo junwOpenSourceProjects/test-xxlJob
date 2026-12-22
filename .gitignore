@@ -29,3 +29,5 @@ replay_pid*
 *.iml
 target/
 Thumbs.db
+*.pid
+dependency-reduced-pom.xml
