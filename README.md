@@ -1,8 +1,8 @@
 # ⏰ test-xxl-job - 分布式任务调度测试
 
-![Java](https://img.shields.io/badge/Java-17+-orange?logo=java)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=java)
 ![XXL-JOB](https://img.shields.io/badge/XXL--JOB-2.x-brightgreen)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?logo=springboot)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen?logo=springboot)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)
 
 ## 📖 项目简介
